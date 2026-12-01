@@ -33,7 +33,9 @@ GitHub Pages 只发布从 `public/` 生成的 `gh-pages` 分支。仓库 Setting
 
 当前 GitHub 登录没有 workflow 权限，因此自动 Actions 工作流保留在 `docs/deployment/pages-workflow.yml` 作为可选模板，未安装到 `.github/workflows`。
 
-预期入口：https://weige582818.github.io/-/
+网站入口：https://weige582818.github.io/-/
+
+后端及备用入口：https://hualong-zhenjing.netlify.app/
 
 前端 `public/config.js` 中的 `API_BASE` 指向已部署的 HTTPS 后端。为空时，GitHub Pages 明确显示“后端待连接”并禁用登录，不会伪造数据或本地放行。
 
@@ -56,7 +58,9 @@ GitHub Pages 只发布从 `public/` 生成的 `gh-pages` 分支。仓库 Setting
 python3 scripts/install_bridge.py
 ```
 
-安装器先校验 HTTPS 健康接口并成功同步，再安装 `com.hualong-zhenjing.sync` LaunchAgent。每分钟检查任务，快照内容变化时上传；无变化每 15 分钟更新一次同步时间。电脑睡眠或离线时，云端保留最后快照，页面在同步超 30 分钟后提示。原 Hermes cron/launchd 不作改动。
+安装器先校验 HTTPS 健康接口并成功同步，再安装 `com.hualong-zhenjing.sync` LaunchAgent。运行脚本、私有配置、草稿和日志保存在 `~/Library/Application Support/HualongZhenjing/`，避免 macOS 限制后台程序访问外接盘。更新桥接代码或 `.local/bridge.json` 后，重新执行安装器以更新运行副本。
+
+每分钟检查任务，快照内容变化时上传；无变化每 15 分钟更新一次同步时间。电脑睡眠或离线时，云端保留最后快照，页面在同步超 30 分钟后提示。原 Hermes cron/launchd 不作改动。
 
 停止同步：
 
