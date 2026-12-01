@@ -1,0 +1,19 @@
+{
+  "name": "hualong-zhenjing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "node scripts/dev-server.mjs"
+  },
+  "dependencies": {
+    "@netlify/database": "^1.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
