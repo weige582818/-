@@ -48,7 +48,7 @@ GitHub Pages 只发布从 `public/` 生成的 `gh-pages` 分支。仓库 Setting
 - `SYNC_TOKEN`（仅本机桥接和后端持有）
 - `ALLOWED_ORIGINS`（`https://weige582818.github.io`，多个来源用英文逗号分隔）
 
-环境变量变更后重新部署。将部署地址写入 `public/config.js` 与 `.local/bridge.json` 的 `api_base`，例如 `https://项目名.netlify.app`（不带 `/api`）。当前 CSP 允许 Netlify 域名；自定义域名部署时同时更新 `public/index.html` 的 `connect-src`。
+当前免费团队使用默认 All scopes，并将密码摘要和同步令牌仅设为 production；高级细分作用域/Secrets Controller 不适用时，不启用付费升级。环境变量不进入网页构建产物。环境变量变更后重新部署。将部署地址写入 `public/config.js` 与 `.local/bridge.json` 的 `api_base`，例如 `https://项目名.netlify.app`（不带 `/api`）。当前 CSP 允许 Netlify 域名；自定义域名部署时同时更新 `public/index.html` 的 `connect-src`。
 
 确认后端可用后：
 
