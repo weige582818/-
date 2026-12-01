@@ -1,39 +1,415 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#153f36"><meta name="description" content="化龙真经 · 市场观察、策略记录与每日复盘。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.netlify.app http://127.0.0.1:* http://localhost:*; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>化龙真经 · 市场研究台</title><link rel="stylesheet" href="./style.css"><link rel="icon" href="./favicon.svg" type="image/svg+xml">
-</head>
-<body>
-<div id="login-screen" class="login-screen">
-  <section class="intro"><a class="brand" href="./"><span class="seal">龙</span><span>化龙真经<small>HUALONG · RESEARCH</small></span></a>
-    <div class="intro-copy"><span class="eyebrow">以数据观势 · 以复盘求真</span><h1>观其势，<br>而后行。</h1><p>把每日信号放回历史中审视。<br>从竞价观察到收盘复盘，让每一次判断都有据可循。</p><div class="intro-line"></div><div class="intro-tags"><span>01 市场观察</span><span>02 策略记录</span><span>03 历史复盘</span></div></div>
-    <div class="mountains" aria-hidden="true"><i></i><i></i><i></i><span>化龙</span></div><p class="intro-foot">保持耐心，尊重数据。</p>
-  </section>
-  <section class="login-panel"><div class="login-card"><span class="eyebrow green">研究台 / MEMBER ACCESS</span><h2>欢迎回来</h2><p class="muted">登录后，继续你的市场观察。</p>
-    <form id="login-form"><label for="username">账号</label><input id="username" name="username" autocomplete="username" placeholder="请输入管理员分配的账号" required maxlength="64"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required maxlength="200"><button type="submit" class="primary" id="login-button">进入研究台 <span>↗</span></button><p id="login-error" role="alert" class="form-error"></p></form>
-    <div class="login-note"><span class="tiny-dot"></span>账号由管理员创建 · 普通成员仅可查看</div>
-    <div id="connection-note" class="connection-note" hidden></div>
-  </div><footer>研究工具，不构成投资建议。<br><a href="https://68110923.github.io/xunlongjue-doc/" target="_blank" rel="noopener noreferrer">本项目基于寻龙诀 PRO 二次开发</a></footer></section>
-</div>
-<div id="workspace" class="workspace" hidden>
-  <aside class="sidebar"><a class="brand" href="./"><span class="seal">龙</span><span>化龙真经<small>HUALONG · RESEARCH</small></span></a><div class="nav-caption">研究工作台</div>
-    <nav aria-label="主要导航"><button data-view="today" class="active"><span>◈</span> 今日观察 <b>01</b></button><button data-view="history"><span>◷</span> 历史推送 <b>02</b></button><button data-view="review"><span>▤</span> 复盘手记 <b>03</b></button><button data-view="admin" id="admin-nav" hidden><span>⚙</span> 管理中心 <b>04</b></button></nav>
-    <div class="sidebar-bottom"><p>有据可循，方能知进退。</p><span>数据有时效，决策需独立。</span><div class="account"><div class="avatar" id="avatar">研</div><div><strong id="account-name"></strong><small id="account-role"></small></div><button id="logout" aria-label="退出登录" title="退出登录">↪</button></div></div>
-  </aside>
-  <main><header class="topbar"><div><span class="breadcrumb">化龙真经</span><span class="slash">/</span><span id="view-title">今日观察</span></div><div class="top-actions"><span id="sync-status" class="status">正在读取</span><button class="outline small" id="refresh">↻ 刷新</button></div></header>
-  <div class="main-content"><div id="global-message" role="status" class="notice" hidden></div><div id="loading" class="loading" hidden>正在读取研究数据…</div>
-  <section id="view-today" class="view"><div class="page-heading"><div><span class="eyebrow green">DAILY OBSERVATION</span><h1>今日观察<span class="heading-dot">.</span></h1><p>关注信号，更关注信号背后的条件。</p></div><div class="date-stamp"><span>竞价交易日</span><strong id="trade-date">—</strong></div></div>
-    <div id="quality" class="quality"></div><div class="market-banner"><div><span class="eyebrow">市场温度</span><h2 id="market-mood">等待市场数据</h2><p id="market-caption">以最新复盘产物为准</p></div><div id="indices" class="indices"></div></div>
-    <div class="metrics" id="today-metrics"></div><div class="two-column"><section class="panel selection-panel"><div class="panel-heading"><div><span class="section-number">01</span><h2>一进二 · 候选观察</h2></div><span class="chip" id="pick-count">—</span></div><div class="toolbar"><input id="pick-search" placeholder="搜索名称、代码或行业" aria-label="搜索候选"><select id="pick-filter" aria-label="候选状态"><option value="all">全部候选</option><option value="pushed">已推送</option><option value="blocked">未推送</option></select></div><div class="table-wrap"><table><thead><tr><th>标的 / 行业</th><th>竞价涨幅</th><th>评分</th><th>观察结论</th></tr></thead><tbody id="picks-body"></tbody></table></div><div class="pagination"><button id="picks-prev" class="outline small">上一页</button><span id="picks-page"></span><button id="picks-next" class="outline small">下一页</button></div></section>
-    <section class="panel"><div class="panel-heading"><div><span class="section-number">02</span><h2>筛选未通过原因</h2></div></div><p class="panel-description">同一候选可被多道条件拦截。零入选也是策略结果。</p><div id="gate-bars" class="gate-bars"></div><div class="annotation">筛选条件来自原引擎。此处统计未通过次数，不重新评分。</div></section></div>
-    <section class="panel report-preview"><div class="panel-heading"><div><span class="section-number">03</span><h2>早盘观察手记</h2></div><button class="text-button" data-view="review">查看完整复盘 ↗</button></div><pre id="morning-report" class="report-text"></pre></section>
-  </section>
-  <section id="view-history" class="view" hidden><div class="page-heading"><div><span class="eyebrow green">SIGNAL ARCHIVE</span><h1>历史推送<span class="heading-dot">.</span></h1><p>保留每一次观察，核对每一次结果。</p></div></div><div id="history-metrics" class="metrics"></div><section class="panel"><div class="panel-heading"><h2>推送跟踪记录</h2><span class="chip" id="history-count"></span></div><div class="toolbar"><input id="history-search" placeholder="搜索名称或代码" aria-label="搜索历史记录"><select id="history-line" aria-label="策略线路"><option value="all">全部线路</option><option value="一进二">一进二</option><option value="高位">高位梯队</option></select><input id="history-date" type="date" aria-label="推送日期"><button id="clear-history" class="outline small">重置</button></div><div class="table-wrap"><table><thead><tr><th>推送日期</th><th>标的</th><th>线路 / 板位</th><th>评分</th><th>次日封板</th><th>严格晋级</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="pagination"><button id="history-prev" class="outline small">上一页</button><span id="history-page"></span><button id="history-next" class="outline small">下一页</button></div></section><p class="muted footnote">命中率按当前筛选记录中已结算且有命中结果的样本计算。封板不等于盈利；未提供买卖价格时，不展示推算收益。</p></section>
-  <section id="view-review" class="view" hidden><div class="page-heading"><div><span class="eyebrow green">REVIEW & REFLECTION</span><h1>复盘手记<span class="heading-dot">.</span></h1><p>看见结果，也看清原因。</p></div><div class="date-stamp"><span>复盘交易日</span><strong id="review-date">—</strong></div></div><div class="report-tabs"><button class="active" data-report="review">收盘复盘</button><button data-report="morning">早盘观察</button></div><section class="panel"><pre id="full-report" class="report-text"></pre></section><section class="panel historical-stats"><div class="panel-heading"><h2>引擎统计存档</h2><span id="stats-period" class="chip"></span></div><p class="panel-description">该统计文件有独立的日期区间，不代表最新推送累计结果。</p><div id="engine-metrics" class="metrics"></div><ul id="stats-notes"></ul></section><section class="panel"><div class="panel-heading"><h2>每日复盘索引</h2></div><div class="table-wrap"><table><thead><tr><th>交易日</th><th>推送数</th><th>命中数</th><th>命中率</th></tr></thead><tbody id="review-history"></tbody></table></div></section></section>
-  <section id="view-admin" class="view" hidden><div class="page-heading"><div><span class="eyebrow green">ADMINISTRATION</span><h1>管理中心<span class="heading-dot">.</span></h1><p>仅管理员可用。所有任务通过本机主动领取执行。</p></div></div><section class="panel"><div class="panel-heading"><h2>本机任务</h2></div><p class="panel-description">本机在线时领取任务。生成草稿不会发送消息，也不会改写选票历史。</p><div class="action-row"><button class="primary" data-job="sync">同步已有数据</button><button class="outline" data-job="morning">生成早盘草稿</button><button class="outline" data-job="review">生成复盘草稿</button></div><div class="table-wrap"><table><thead><tr><th>创建时间</th><th>任务</th><th>状态</th><th>执行说明</th></tr></thead><tbody id="jobs-body"></tbody></table></div></section><section class="panel"><div class="panel-heading"><h2>成员账号</h2><span class="chip">只读权限</span></div><form id="user-form" class="member-form"><div><label for="new-username">新成员账号</label><input id="new-username" required minlength="3" maxlength="64" autocomplete="off" placeholder="至少 3 位字母、数字或下划线"></div><div><label for="new-password">初始密码</label><input id="new-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="至少 12 位"></div><button class="primary" type="submit">创建成员</button></form><p class="muted footnote">请单独告知成员账号与密码。停用账号后，现有登录也会失效。</p><div class="table-wrap"><table><thead><tr><th>账号</th><th>权限</th><th>状态</th><th>操作</th></tr></thead><tbody id="users-body"></tbody></table></div></section></section>
-  <footer class="main-footer"><span>化龙真经 · 研究工具，不构成投资建议。</span><a href="https://68110923.github.io/xunlongjue-doc/" target="_blank" rel="noopener noreferrer">本项目基于寻龙诀 PRO 二次开发 ↗</a></footer></div></main>
-</div><script type="module" src="./app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153f36" />
+    <meta
+      name="description"
+      content="化龙真经 · 市场观察、策略记录与每日复盘。"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.netlify.app http://127.0.0.1:* http://localhost:*; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>化龙真经 · 市场研究台</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="login-screen" class="login-screen">
+      <section class="intro">
+        <a class="brand" href="./"
+          ><span class="seal">龙</span
+          ><span>化龙真经<small>HUALONG · RESEARCH</small></span></a
+        >
+        <div class="intro-copy">
+          <span class="eyebrow">以数据观势 · 以复盘求真</span>
+          <h1>观其势，<br />而后行。</h1>
+          <p>
+            把每日信号放回历史中审视。<br />从竞价观察到收盘复盘，让每一次判断都有据可循。
+          </p>
+          <div class="intro-line"></div>
+          <div class="intro-tags">
+            <span>01 市场观察</span><span>02 策略记录</span
+            ><span>03 历史复盘</span>
+          </div>
+        </div>
+        <div class="mountains" aria-hidden="true">
+          <i></i><i></i><i></i><span>化龙</span>
+        </div>
+        <p class="intro-foot">保持耐心，尊重数据。</p>
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+          <span class="eyebrow green">研究台 / MEMBER ACCESS</span>
+          <h2>欢迎回来</h2>
+          <p class="muted">登录后，继续你的市场观察。</p>
+          <form id="login-form">
+            <label for="username">账号</label
+            ><input
+              id="username"
+              name="username"
+              autocomplete="username"
+              placeholder="请输入管理员分配的账号"
+              required
+              maxlength="64"
+            /><label for="password">密码</label
+            ><input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="请输入密码"
+              required
+              maxlength="200"
+            /><button type="submit" class="primary" id="login-button">
+              进入研究台 <span>↗</span>
+            </button>
+            <p id="login-error" role="alert" class="form-error"></p>
+          </form>
+          <div class="login-note">
+            <span class="tiny-dot"></span>账号由管理员创建 · 普通成员仅可查看
+          </div>
+          <div id="connection-note" class="connection-note" hidden></div>
+        </div>
+        <footer>
+          研究工具，不构成投资建议。<br /><a
+            href="https://68110923.github.io/xunlongjue-doc/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >本项目基于寻龙诀 PRO 二次开发</a
+          >
+        </footer>
+      </section>
+    </div>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./"
+          ><span class="seal">龙</span
+          ><span>化龙真经<small>HUALONG · RESEARCH</small></span></a
+        >
+        <div class="nav-caption">研究工作台</div>
+        <nav aria-label="主要导航">
+          <button data-view="today" class="active">
+            <span>◈</span> 今日观察 <b>01</b></button
+          ><button data-view="history"><span>◷</span> 历史推送 <b>02</b></button
+          ><button data-view="review"><span>▤</span> 复盘手记 <b>03</b></button
+          ><button data-view="admin" id="admin-nav" hidden>
+            <span>⚙</span> 管理中心 <b>04</b>
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <p>有据可循，方能知进退。</p>
+          <span>数据有时效，决策需独立。</span>
+          <div class="account">
+            <div class="avatar" id="avatar">研</div>
+            <div>
+              <strong id="account-name"></strong
+              ><small id="account-role"></small>
+            </div>
+            <button id="logout" aria-label="退出登录" title="退出登录">
+              ↪
+            </button>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <header class="topbar">
+          <div>
+            <span class="breadcrumb">化龙真经</span><span class="slash">/</span
+            ><span id="view-title">今日观察</span>
+          </div>
+          <div class="top-actions">
+            <span id="sync-status" class="status">正在读取</span
+            ><button class="outline small" id="refresh">↻ 刷新</button>
+          </div>
+        </header>
+        <div class="main-content">
+          <div id="global-message" role="status" class="notice" hidden></div>
+          <div id="loading" class="loading" hidden>正在读取研究数据…</div>
+          <section id="view-today" class="view">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow green">DAILY OBSERVATION</span>
+                <h1>今日观察<span class="heading-dot">.</span></h1>
+                <p>关注信号，更关注信号背后的条件。</p>
+              </div>
+              <div class="date-stamp">
+                <span>竞价交易日</span><strong id="trade-date">—</strong>
+              </div>
+            </div>
+            <div id="quality" class="quality"></div>
+            <div class="market-banner">
+              <div>
+                <span class="eyebrow">市场温度</span>
+                <h2 id="market-mood">等待市场数据</h2>
+                <p id="market-caption">以最新复盘产物为准</p>
+              </div>
+              <div id="indices" class="indices"></div>
+            </div>
+            <div class="metrics" id="today-metrics"></div>
+            <div class="two-column">
+              <section class="panel selection-panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="section-number">01</span>
+                    <h2>一进二 · 候选观察</h2>
+                  </div>
+                  <span class="chip" id="pick-count">—</span>
+                </div>
+                <div class="toolbar">
+                  <input
+                    id="pick-search"
+                    placeholder="搜索名称、代码或行业"
+                    aria-label="搜索候选"
+                  /><select id="pick-filter" aria-label="候选状态">
+                    <option value="all">全部候选</option>
+                    <option value="pushed">已推送</option>
+                    <option value="blocked">未推送</option>
+                  </select>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>标的 / 行业</th>
+                        <th>竞价涨幅</th>
+                        <th>评分</th>
+                        <th>观察结论</th>
+                      </tr>
+                    </thead>
+                    <tbody id="picks-body"></tbody>
+                  </table>
+                </div>
+                <div class="pagination">
+                  <button id="picks-prev" class="outline small">上一页</button
+                  ><span id="picks-page"></span
+                  ><button id="picks-next" class="outline small">下一页</button>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <span class="section-number">02</span>
+                    <h2>筛选未通过原因</h2>
+                  </div>
+                </div>
+                <p class="panel-description">
+                  同一候选可被多道条件拦截。零入选也是策略结果。
+                </p>
+                <div id="gate-bars" class="gate-bars"></div>
+                <div class="annotation">
+                  筛选条件来自原引擎。此处统计未通过次数，不重新评分。
+                </div>
+              </section>
+            </div>
+            <section class="panel report-preview">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-number">03</span>
+                  <h2>早盘观察手记</h2>
+                </div>
+                <button class="text-button" data-view="review">
+                  查看完整复盘 ↗
+                </button>
+              </div>
+              <pre id="morning-report" class="report-text"></pre>
+            </section>
+          </section>
+          <section id="view-history" class="view" hidden>
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow green">SIGNAL ARCHIVE</span>
+                <h1>历史推送<span class="heading-dot">.</span></h1>
+                <p>保留每一次观察，核对每一次结果。</p>
+              </div>
+            </div>
+            <div id="history-metrics" class="metrics"></div>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>推送跟踪记录</h2>
+                <span class="chip" id="history-count"></span>
+              </div>
+              <div class="toolbar">
+                <input
+                  id="history-search"
+                  placeholder="搜索名称或代码"
+                  aria-label="搜索历史记录"
+                /><select id="history-line" aria-label="策略线路">
+                  <option value="all">全部线路</option>
+                  <option value="一进二">一进二</option>
+                  <option value="高位">高位梯队</option></select
+                ><input
+                  id="history-date"
+                  type="date"
+                  aria-label="推送日期"
+                /><button id="clear-history" class="outline small">重置</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>推送日期</th>
+                      <th>标的</th>
+                      <th>线路 / 板位</th>
+                      <th>评分</th>
+                      <th>次日封板</th>
+                      <th>严格晋级</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <button id="history-prev" class="outline small">上一页</button
+                ><span id="history-page"></span
+                ><button id="history-next" class="outline small">下一页</button>
+              </div>
+            </section>
+            <p class="muted footnote">
+              命中率按当前筛选记录中已结算且有命中结果的样本计算。封板不等于盈利；未提供买卖价格时，不展示推算收益。
+            </p>
+          </section>
+          <section id="view-review" class="view" hidden>
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow green">REVIEW & REFLECTION</span>
+                <h1>复盘手记<span class="heading-dot">.</span></h1>
+                <p>看见结果，也看清原因。</p>
+              </div>
+              <div class="date-stamp">
+                <span>复盘交易日</span><strong id="review-date">—</strong>
+              </div>
+            </div>
+            <div class="report-tabs">
+              <button class="active" data-report="review">收盘复盘</button
+              ><button data-report="morning">早盘观察</button>
+            </div>
+            <section class="panel">
+              <pre id="full-report" class="report-text"></pre>
+            </section>
+            <section class="panel historical-stats">
+              <div class="panel-heading">
+                <h2>引擎统计存档</h2>
+                <span id="stats-period" class="chip"></span>
+              </div>
+              <p class="panel-description">
+                该统计文件有独立的日期区间，不代表最新推送累计结果。
+              </p>
+              <div id="engine-metrics" class="metrics"></div>
+              <ul id="stats-notes"></ul>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><h2>每日复盘索引</h2></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>交易日</th>
+                      <th>推送数</th>
+                      <th>命中数</th>
+                      <th>命中率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="review-history"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+          <section id="view-admin" class="view" hidden>
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow green">ADMINISTRATION</span>
+                <h1>管理中心<span class="heading-dot">.</span></h1>
+                <p>仅管理员可用。所有任务通过本机主动领取执行。</p>
+              </div>
+            </div>
+            <section class="panel">
+              <div class="panel-heading"><h2>本机任务</h2></div>
+              <p class="panel-description">
+                本机在线时领取任务。生成草稿不会发送消息，也不会改写选票历史。
+              </p>
+              <div class="action-row">
+                <button class="primary" data-job="sync">同步已有数据</button
+                ><button class="outline" data-job="morning">生成早盘草稿</button
+                ><button class="outline" data-job="review">生成复盘草稿</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>创建时间</th>
+                      <th>任务</th>
+                      <th>状态</th>
+                      <th>执行说明</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jobs-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>成员账号</h2>
+                <span class="chip">只读权限</span>
+              </div>
+              <form id="user-form" class="member-form">
+                <div>
+                  <label for="new-username">新成员账号</label
+                  ><input
+                    id="new-username"
+                    required
+                    minlength="3"
+                    maxlength="64"
+                    autocomplete="off"
+                    placeholder="至少 3 位字母、数字或下划线"
+                  />
+                </div>
+                <div>
+                  <label for="new-password">初始密码</label
+                  ><input
+                    id="new-password"
+                    type="password"
+                    required
+                    minlength="12"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="至少 12 位"
+                  />
+                </div>
+                <button class="primary" type="submit">创建成员</button>
+              </form>
+              <p class="muted footnote">
+                请单独告知成员账号与密码。停用账号后，现有登录也会失效。
+              </p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>账号</th>
+                      <th>权限</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+          <footer class="main-footer">
+            <span>化龙真经 · 研究工具，不构成投资建议。</span
+            ><a
+              href="https://68110923.github.io/xunlongjue-doc/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >本项目基于寻龙诀 PRO 二次开发 ↗</a
+            >
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
